@@ -1,4 +1,4 @@
-# KURAL Multilingual
+# KURAL Multilingual v2.4
 ### An ESP32-Based Gesture-to-Speech Assistive Communication System
 
 **Kural** is a hardware-based assistive communication prototype that combines finger movement, rotary input, and wrist orientation to recognize predefined communication gestures and convert them into spoken phrases.
@@ -148,7 +148,7 @@ The software pipeline consists of three main Python scripts.
 
 The ESP32 firmware is maintained in:
 
-`Kural_ESP32.ino`
+`firmware/FlexVoice_2_3_ESP32.ino`
 
 ### Serial Data Format
 
@@ -259,7 +259,7 @@ This provides an indication of how well the model generalizes to trials that wer
 Start the live recognition pipeline:
 
 ```bash
-py live_v23.py --port COM7 --name "Your Name" --debug
+py live_v24.py --port COM7 --name "Your Name" --debug
 ```
 
 The system reads incoming sensor values and performs live gesture recognition.
@@ -401,3 +401,24 @@ Replace COM7 with the ESP32's actual COM port. The model file phrase_model_v23.j
 The optional SOS command-line arguments are --ntfy-topic and --meet-link. Use a long, unguessable topic; notification acceptance by ntfy does not confirm that a caregiver's phone received the alert.
 
 Compatibility: The ESP32 firmware and the v2.3 training dataset/model schema are not changed by this update. The firmware must continue to send the existing eight numeric sensor readings followed by OK.
+
+### Final hardware interface
+
+The bundled project is based on a **flex sensor, potentiometer and MPU6050 connected to an ESP32**. The language selector uses wrist pitch derived from the MPU6050 accelerometer. Push buttons are not part of the final hardware interface; any button-based setup was only a temporary bench test.
+
+### What is included in this repository
+
+- ESP32 firmware in `firmware/` for the flex sensor, potentiometer and MPU6050.
+- Original v2.3 data collection and model-training scripts.
+- The existing v2.3 sensor dataset and archived CSV copies.
+- Legacy English live mode (`live_v23.py`) and multilingual live mode (`live_v24.py`).
+- Four-language phrase map and Edge TTS speech output.
+- Training and diagnostic reports in `results/`.
+
+### Trained model file
+
+`phrase_model_v23.joblib` is generated locally by `py train_v23.py` from the included `phrase_data_v23.csv`. It is not committed in this repository. Run the training command before launching `live_v24.py`.
+
+### SOS integration status
+
+`live_v24.py` can optionally react to `SOS,TRIPLE_CLICK` or `SOS,TRIPLE_TAP` serial events and send an ntfy alert when `--ntfy-topic` is configured. The bundled ESP32 firmware currently streams sensor readings only and does not itself generate those SOS events; the SOS path therefore needs a separate firmware trigger before it is a complete hardware feature.
